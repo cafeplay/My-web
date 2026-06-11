@@ -1,0 +1,342 @@
+<!-- templates/relays.html -->
+<!-- مدیریت رله‌ها - کنترل پمپ، فن، شیرها و سایر تجهیزات -->
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>مدیریت رله‌ها | دستیار هوشمند کشاورزی</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: #f0f4f8;
+            padding-bottom: 80px;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a5f3a 0%, #2d8c4a 100%);
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; color: white !important; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; border-radius: 12px; }
+        .nav-link:hover { background: rgba(255,255,255,0.15); }
+        .nav-link.active { background: rgba(255,255,255,0.25); }
+        .card-custom {
+            background: white;
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        .card-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .relay-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .relay-on {
+            background: #d4edda;
+            color: #155724;
+        }
+        .relay-off {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2d8c4a;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #1a5f3a, #2d8c4a);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-weight: 600;
+            color: white;
+        }
+        .modal-content {
+            border-radius: 28px;
+        }
+        .form-control, .form-select {
+            border-radius: 16px;
+            padding: 12px 16px;
+            border: 1.5px solid #e0e0e0;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #2d8c4a;
+            box-shadow: 0 0 0 3px rgba(45,140,74,0.2);
+        }
+        .badge-auto {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 40px;
+        }
+        @media (max-width: 576px) {
+            .relay-icon { width: 40px; height: 40px; font-size: 20px; }
+            .toggle-switch { width: 44px; height: 24px; }
+            input:checked + .slider:before { transform: translateX(20px); }
+            .slider:before { height: 18px; width: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">🌾 دستیار هوشمند کشاورزی</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/dashboard">🏠 داشبورد</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/relays">🔌 رله‌ها</a></li>
+                <li class="nav-item"><a class="nav-link" href="/rules">⚙️ قوانین</a></li>
+                <li class="nav-item"><a class="nav-link" href="/history">📊 تاریخچه</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">👤 پروفایل</a></li>
+            </ul>
+            <a href="/logout" class="btn btn-sm btn-outline-light">خروج</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3 mt-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h5 class="mb-0">🔌 مدیریت رله‌ها و تجهیزات</h5>
+        <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addRelayModal">
+            <i class="bi bi-plus-lg"></i> افزودن رله جدید
+        </button>
+    </div>
+
+    <p class="text-muted small mb-3">
+        <i class="bi bi-info-circle"></i> رله‌ها تجهیزات متصل به مزرعه مانند پمپ آب، فن گلخانه، شیر برقی و غیره هستند.
+    </p>
+
+    <div id="relaysList">
+        <!-- رله‌ها به صورت داینامیک بارگذاری می‌شوند -->
+        {% for relay in relays %}
+        <div class="card-custom" data-relay-id="{{ relay.id }}">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="relay-icon {% if relay.current_state %}relay-on{% else %}relay-off{% endif %}">
+                            {% if relay.current_state %}🔌{% else %}⭕{% endif %}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ relay.name }}</h6>
+                            <div class="small text-muted">
+                                GPIO {{ relay.gpio }}
+                                {% if relay.is_auto %}
+                                <span class="badge-auto ms-2">🤖 حالت خودکار</span>
+                                {% else %}
+                                <span class="badge-auto ms-2" style="background:#f5f5f5;">👆 دستی</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <label class="toggle-switch">
+                            <input type="checkbox" class="relay-toggle" data-id="{{ relay.id }}"
+                                   {% if relay.current_state %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                        <button class="btn btn-sm btn-outline-danger delete-relay" data-id="{{ relay.id }}" data-name="{{ relay.name }}">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2 small text-muted">
+                    وضعیت فعلی: {% if relay.current_state %}روشن ✅{% else %}خاموش ❌{% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-custom text-center py-5">
+            <div class="fs-1 mb-2">🔌</div>
+            <h6>هیچ رله‌ای تعریف نشده است</h6>
+            <p class="text-muted small">برای شروع، روی دکمه "افزودن رله جدید" کلیک کنید</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- مودال افزودن رله -->
+<div class="modal fade" id="addRelayModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">➕ افزودن رله جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addRelayForm">
+                    <div class="mb-3">
+                        <label class="form-label">نام رله <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="relayName" placeholder="مثال: پمپ اصلی، فن گلخانه، شیر برقی" required>
+                        <div class="form-text">نامی که به راحتی آن را بشناسید</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">پایه GPIO <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="relayGpio" placeholder="مثال: 15" required>
+                        <div class="form-text">پایه متصل به رله روی ESP32</div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="relayAuto" checked>
+                        <label class="form-check-label">فعال کردن حالت خودکار</label>
+                        <div class="form-text">در حالت خودکار، قوانین می‌توانند رله را کنترل کنند</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-success" id="saveRelayBtn">ذخیره رله</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // توابع کمکی
+    async function apiRequest(url, method, data = null) {
+        const options = {
+            method: method,
+            headers: { 'Content-Type': 'application/json' }
+        };
+        if (data) options.body = JSON.stringify(data);
+        const response = await fetch(url, options);
+        return response.json();
+    }
+
+    // تغییر وضعیت رله
+    document.querySelectorAll('.relay-toggle').forEach(toggle => {
+        toggle.addEventListener('change', async function(e) {
+            const relayId = this.dataset.id;
+            const newState = this.checked;
+            try {
+                const result = await apiRequest(`/api/relays/${relayId}/toggle`, 'POST');
+                if (result.status === 'ok') {
+                    // به روزرسانی ظاهر کارت
+                    const card = this.closest('.card-custom');
+                    const iconDiv = card.querySelector('.relay-icon');
+                    const statusText = card.querySelector('.mt-2.small.text-muted');
+
+                    if (result.state) {
+                        iconDiv.className = 'relay-icon relay-on';
+                        iconDiv.innerHTML = '🔌';
+                        statusText.innerHTML = 'وضعیت فعلی: روشن ✅';
+                    } else {
+                        iconDiv.className = 'relay-icon relay-off';
+                        iconDiv.innerHTML = '⭕';
+                        statusText.innerHTML = 'وضعیت فعلی: خاموش ❌';
+                    }
+                } else {
+                    this.checked = !this.checked;
+                    alert('خطا در تغییر وضعیت رله');
+                }
+            } catch (err) {
+                this.checked = !this.checked;
+                alert('خطا در ارتباط با سرور');
+            }
+        });
+    });
+
+    // حذف رله
+    document.querySelectorAll('.delete-relay').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const relayId = this.dataset.id;
+            const relayName = this.dataset.name;
+            if (confirm(`آیا از حذف "${relayName}" اطمینان دارید؟`)) {
+                try {
+                    const result = await apiRequest(`/api/relays/${relayId}`, 'DELETE');
+                    if (result.status === 'ok') {
+                        this.closest('.card-custom').remove();
+                    } else {
+                        alert('خطا در حذف رله');
+                    }
+                } catch (err) {
+                    alert('خطا در ارتباط با سرور');
+                }
+            }
+        });
+    });
+
+    // ذخیره رله جدید
+    document.getElementById('saveRelayBtn').addEventListener('click', async function() {
+        const name = document.getElementById('relayName').value.trim();
+        const gpio = parseInt(document.getElementById('relayGpio').value);
+        const isAuto = document.getElementById('relayAuto').checked;
+
+        if (!name || !gpio) {
+            alert('لطفاً نام و پایه GPIO را وارد کنید');
+            return;
+        }
+
+        try {
+            const result = await apiRequest('/api/relays', 'POST', {
+                name: name,
+                gpio: gpio,
+                is_auto: isAuto
+            });
+
+            if (result.status === 'ok') {
+                window.location.reload();
+            } else {
+                alert('خطا در ایجاد رله');
+            }
+        } catch (err) {
+            alert('خطا در ارتباط با سرور');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!-- templates/dashboard.html -->
+<!-- صفحه اصلی داشبورد - RTL فارسی بهبود یافته، موبایل-فرست، خوانایی بهتر اعداد -->
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>داشبورد | دستیار هوشمند کشاورزی</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: #f0f4f8;
+            padding-bottom: 80px;
+        }
+        /* اصلاح RTL برای نوار ناوبری */
+        .navbar {
+            background: linear-gradient(135deg, #1a5f3a 0%, #2d8c4a 100%);
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: white !important;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .nav-link.active {
+            background: rgba(255,255,255,0.25);
+        }
+        /* اصلاح RTL برای منوی همبرگری */
+        .navbar-toggler {
+            margin-left: 0;
+            margin-right: auto;
+        }
+        .navbar-collapse {
+            text-align: right;
+        }
+        /* کارت‌های آماری */
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(0,0,0,0.03);
+            text-align: center;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .stat-icon {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a5f3a;
+            line-height: 1.2;
+            letter-spacing: 1px;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #6c757d;
+            margin-top: 6px;
+        }
+        /* وضعیت مزرعه */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .status-Excellent { background: #d4edda; color: #155724; }
+        .status-Good { background: #d1ecf1; color: #0c5460; }
+        .status-Warning { background: #fff3cd; color: #856404; }
+        .status-Critical { background: #f8d7da; color: #721c24; }
+        /* کارت آب و هوا - بهبود خوانایی */
+        .weather-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 20px;
+        }
+        .weather-temp-big {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .weather-temp-small {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .weather-icon {
+            font-size: 3rem;
+        }
+        .temp-range {
+            font-size: 1rem;
+            font-weight: 500;
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 6px 12px;
+            display: inline-block;
+        }
+        /* کارت توصیه آبیاری */
+        .recommend-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            border-radius: 24px;
+            padding: 20px;
+            border-right: 5px solid #2d8c4a;
+        }
+        /* بخش‌بندی */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a5f3a;
+            margin-bottom: 16px;
+            padding-right: 12px;
+            border-right: 4px solid #2d8c4a;
+        }
+        /* اصلاح RTL برای progress bar */
+        .progress {
+            direction: ltr;
+        }
+        /* فوتر */
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        /* دکمه خروج */
+        .btn-outline-light {
+            border-radius: 40px;
+            padding: 6px 16px;
+        }
+        /* اصلاح برای موبایل */
+        @media (max-width: 576px) {
+            .stat-value { font-size: 1.5rem; }
+            .stat-card { padding: 16px; }
+            .navbar-brand { font-size: 1rem; }
+            .weather-temp-big { font-size: 2rem; }
+            .weather-icon { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            🌾 دستیار هوشمند کشاورزی
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link active" href="/dashboard">🏠 داشبورد</a></li>
+                <li class="nav-item"><a class="nav-link" href="/relays">🔌 رله‌ها</a></li>
+                <li class="nav-item"><a class="nav-link" href="/rules">⚙️ قوانین</a></li>
+                <li class="nav-item"><a class="nav-link" href="/history">📊 تاریخچه</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">👤 پروفایل</a></li>
+            </ul>
+            <a href="/logout" class="btn btn-sm btn-outline-light">خروج</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3 mt-md-4">
+    <!-- خوش آمدگویی و وضعیت مزرعه -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h5 class="mb-0 fw-bold">سلام، {{ user.farm_name or user.username }} 👋</h5>
+            <small class="text-muted">{{ user.created_at.strftime('%Y/%m/%d') if user.created_at else '' }}</small>
+        </div>
+        <div class="status-badge status-{{ farm_status }}">
+            🌟 وضعیت مزرعه: {{ farm_status }}
+        </div>
+    </div>
+
+    <!-- کارت‌های آماری با خوانایی بهتر -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">🌡️</div>
+                <div class="stat-value">{{ sensor.temperature }}{% if sensor.temperature != '--' %}°{% endif %}</div>
+                <div class="stat-label">دمای محیط</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">💧</div>
+                <div class="stat-value">{{ sensor.humidity }}{% if sensor.humidity != '--' %}%{% endif %}</div>
+                <div class="stat-label">رطوبت هوا</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">🌱</div>
+                <div class="stat-value">{{ sensor.soil_moisture }}{% if sensor.soil_moisture != '--' %}%{% endif %}</div>
+                <div class="stat-label">رطوبت خاک</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">🗄️</div>
+                <div class="stat-value">{{ sensor.tank_percent }}{% if sensor.tank_percent != '--' %}%{% endif %}</div>
+                <div class="stat-label">مخزن آب</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- کارت آب و هوا با خوانایی بهبود یافته -->
+    <div class="weather-card mb-4">
+        <div class="row align-items-center">
+            <div class="col-5 col-md-4">
+                <div class="weather-icon">{{ weather.description.icon if weather.description else '🌤️' }}</div>
+                <div class="weather-temp-big">{{ weather.current_temp }}°</div>
+                <div class="mt-1">{{ weather.description.text if weather.description else 'معتدل' }}</div>
+            </div>
+            <div class="col-7 col-md-8">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="temp-range mb-2">
+                            ☀️ امروز {{ weather.today_max }}/{{ weather.today_min }}°
+                        </div>
+                        <div class="temp-range">
+                            🌙 فردا {{ weather.tomorrow_max }}/{{ weather.tomorrow_min }}°
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="small">🌬️ باد: {{ weather.current_wind }} km/h</div>
+                        <div class="small">☀️ UV: {{ weather.current_uv }}</div>
+                        <div class="small">💧 رطوبت: {{ weather.current_humidity }}%</div>
+                    </div>
+                </div>
+                <div class="row mt-2 text-center small">
+                    <div class="col-6">🌧️ باران امروز: {{ weather.today_rain }} mm</div>
+                    <div class="col-6">🌧️ فردا: {{ weather.tomorrow_rain }} mm</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- توصیه آبیاری -->
+    <div class="recommend-card mb-4">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="fs-1">
+                {% if irrigation.should_irrigate %}💧{% else %}✅{% endif %}
+            </div>
+            <div>
+                <strong class="fs-5">{{ irrigation.recommendation_text }}</strong>
+                <div class="small text-muted mt-1">
+                    {% for reason in irrigation.reasons %}
+                    • {{ reason }}<br>
+                    {% endfor %}
+                </div>
+                <small class="fw-bold">وضعیت خاک: {{ irrigation.soil_status }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- نمودار 24 ساعت -->
+    <div class="section-title">📈 روند ۲۴ ساعت گذشته (رطوبت خاک)</div>
+    <div class="stat-card">
+        <canvas id="soilChart" height="200" style="max-height: 200px; width: 100%;"></canvas>
+    </div>
+
+    <!-- اطلاعات تکمیلی -->
+    <div class="row g-3 mt-2">
+        <div class="col-12 col-md-6">
+            <div class="stat-card">
+                <div class="section-title mb-2">🗄️ وضعیت مخزن</div>
+                <div class="progress mb-2" style="height: 12px;">
+                    <div class="progress-bar bg-success" style="width: {{ sensor.tank_percent if sensor.tank_percent != '--' else 0 }}%"></div>
+                </div>
+                <div class="d-flex justify-content-between small fw-bold">
+                    <span>💧 حجم آب: {{ sensor.tank_liters }} لیتر</span>
+                    <span>📦 ظرفیت: {{ user.tank_capacity_liters }} لیتر</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="stat-card">
+                <div class="section-title mb-2">🌾 رطوبت خاک</div>
+                <div class="progress mb-2" style="height: 12px;">
+                    <div class="progress-bar" style="width: {{ sensor.soil_moisture if sensor.soil_moisture != '--' else 0 }}%; background: #8B5A2B;"></div>
+                </div>
+                <div class="small fw-bold">
+                    {% if sensor.soil_moisture|float < 30 %} 🔴 نیاز فوری به آبیاری
+                    {% elif sensor.soil_moisture|float < 50 %} 🟡 رطوبت متوسط، نیاز به بررسی
+                    {% else %} 🟢 رطوبت مطلوب و عالی
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    🌱 دستیار هوشمند کشاورزی | پایش هوشمند مزرعه
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // نمودار رطوبت خاک 24 ساعت با خوانایی بهتر
+    const ctx = document.getElementById('soilChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart.labels|tojson }},
+            datasets: [{
+                label: 'رطوبت خاک (%)',
+                data: {{ chart.soil|tojson }},
+                borderColor: '#8B5A2B',
+                backgroundColor: 'rgba(139,90,43,0.05)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 3,
+                pointBackgroundColor: '#8B5A2B',
+                pointBorderColor: 'white',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { font: { family: 'Vazirmatn', size: 12, weight: 'bold' } }
+                },
+                tooltip: {
+                    rtl: true,
+                    bodyFont: { family: 'Vazirmatn' },
+                    titleFont: { family: 'Vazirmatn', weight: 'bold' }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'درصد (%)',
+                        font: { family: 'Vazirmatn', weight: 'bold', size: 11 }
+                    },
+                    grid: { color: '#e0e0e0' }
+                },
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45,
+                        font: { family: 'Vazirmatn', size: 10 }
+                    }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>

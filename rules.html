@@ -1,0 +1,485 @@
+<!-- templates/rules.html -->
+<!-- مدیریت قوانین خودکار - اتوماسیون رله‌ها بر اساس سنسورها و زمان -->
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>قوانین خودکار | دستیار هوشمند کشاورزی</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: #f0f4f8;
+            padding-bottom: 80px;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a5f3a 0%, #2d8c4a 100%);
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; color: white !important; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; border-radius: 12px; }
+        .nav-link:hover { background: rgba(255,255,255,0.15); }
+        .nav-link.active { background: rgba(255,255,255,0.25); }
+        .card-custom {
+            background: white;
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        .rule-card {
+            border-right: 4px solid #2d8c4a;
+        }
+        .rule-card-inactive {
+            border-right-color: #adb5bd;
+            opacity: 0.7;
+        }
+        .rule-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #e8f5e9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #1a5f3a, #2d8c4a);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-weight: 600;
+            color: white;
+        }
+        .modal-content {
+            border-radius: 28px;
+        }
+        .form-control, .form-select {
+            border-radius: 16px;
+            padding: 12px 16px;
+            border: 1.5px solid #e0e0e0;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #2d8c4a;
+            box-shadow: 0 0 0 3px rgba(45,140,74,0.2);
+        }
+        .badge-condition {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+        }
+        .badge-action-on {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-action-off {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2d8c4a;
+        }
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">🌾 دستیار هوشمند کشاورزی</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/dashboard">🏠 داشبورد</a></li>
+                <li class="nav-item"><a class="nav-link" href="/relays">🔌 رله‌ها</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/rules">⚙️ قوانین</a></li>
+                <li class="nav-item"><a class="nav-link" href="/history">📊 تاریخچه</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">👤 پروفایل</a></li>
+            </ul>
+            <a href="/logout" class="btn btn-sm btn-outline-light">خروج</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3 mt-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h5 class="mb-0">⚙️ قوانین خودکار</h5>
+            <small class="text-muted">اتوماسیون هوشمند تجهیزات بر اساس سنسورها و زمان</small>
+        </div>
+        <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addRuleModal">
+            <i class="bi bi-plus-lg"></i> قانون جدید
+        </button>
+    </div>
+
+    <div id="rulesList">
+        {% if rules %}
+            {% for rule in rules %}
+            <div class="card-custom rule-card {% if not rule.is_active %}rule-card-inactive{% endif %}" data-rule-id="{{ rule.id }}">
+                <div class="card-body p-3 p-md-4">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rule-icon">
+                                {% if rule.condition_type == 'soil_moisture' %}🌱
+                                {% elif rule.condition_type == 'temperature' %}🌡️
+                                {% elif rule.condition_type == 'humidity' %}💧
+                                {% elif rule.condition_type == 'tank_percent' %}🗄️
+                                {% elif rule.condition_type == 'time_schedule' %}⏰
+                                {% else %}⚡{% endif %}
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="badge-condition">
+                                        {% if rule.condition_type == 'soil_moisture' %}
+                                            🌱 رطوبت خاک {{ rule.operator }} {{ rule.value }}%
+                                        {% elif rule.condition_type == 'temperature' %}
+                                            🌡️ دما {{ rule.operator }} {{ rule.value }}°C
+                                        {% elif rule.condition_type == 'humidity' %}
+                                            💧 رطوبت هوا {{ rule.operator }} {{ rule.value }}%
+                                        {% elif rule.condition_type == 'tank_percent' %}
+                                            🗄️ سطح تانک {{ rule.operator }} {{ rule.value }}%
+                                        {% elif rule.condition_type == 'time_schedule' %}
+                                            ⏰ زمان {{ rule.value }}
+                                        {% endif %}
+                                    </span>
+                                    <span>➡️</span>
+                                    <span class="badge {% if rule.action == 'ON' %}badge-action-on{% else %}badge-action-off{% endif %}">
+                                        {% if rule.action == 'ON' %}روشن{% else %}خاموش{% endif %}
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>{{ rule.relay.name }}</strong>
+                                    <span class="text-muted mx-2">|</span>
+                                    <span class="badge {% if rule.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                                        {% if rule.is_active %}فعال ✅{% else %}غیرفعال ❌{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <label class="toggle-switch">
+                                <input type="checkbox" class="rule-toggle" data-id="{{ rule.id }}" {% if rule.is_active %}checked{% endif %}>
+                                <span class="slider"></span>
+                            </label>
+                            <button class="btn btn-sm btn-outline-danger delete-rule" data-id="{{ rule.id }}" data-name="{{ rule.relay.name }}">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card-custom empty-state">
+                <div class="empty-state-icon">⚙️</div>
+                <h6>هیچ قانون خودکاری تعریف نشده است</h6>
+                <p class="text-muted small">با افزودن قانون، تجهیزات به صورت خودکار کنترل می‌شوند</p>
+                <button class="btn btn-add mt-2" data-bs-toggle="modal" data-bs-target="#addRuleModal">
+                    <i class="bi bi-plus-lg"></i> اولین قانون را بسازید
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- نمونه قانون‌های پیشنهادی -->
+    <div class="mt-4 p-3 rounded-4 small" style="background: #fff8e7;">
+        <div class="d-flex gap-2 align-items-center mb-2">
+            <i class="bi bi-lightbulb text-warning"></i>
+            <strong>ایده‌های هوشمند برای قوانین:</strong>
+        </div>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <ul class="text-muted mb-0">
+                    <li>🌱 رطوبت خاک &lt; 25% → روشن کردن پمپ</li>
+                    <li>💧 رطوبت خاک &gt; 45% → خاموش کردن پمپ</li>
+                    <li>🌡️ دما &gt; 38°C → روشن کردن فن</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="text-muted mb-0">
+                    <li>🌡️ دما &lt; 15°C → روشن کردن بخاری</li>
+                    <li>⏰ هر روز ساعت 20:00 → روشن کردن چراغ</li>
+                    <li>🗄️ سطح تانک &lt; 20% → هشدار</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال افزودن قانون -->
+<div class="modal fade" id="addRuleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">➕ قانون خودکار جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addRuleForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">انتخاب رله <span class="text-danger">*</span></label>
+                        <select class="form-select" id="ruleRelay" required>
+                            <option value="">انتخاب کنید...</option>
+                            {% for relay in relays %}
+                            <option value="{{ relay.id }}">{{ relay.name }} (GPIO {{ relay.gpio }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">نوع شرط <span class="text-danger">*</span></label>
+                        <select class="form-select" id="ruleConditionType">
+                            <option value="soil_moisture">🌱 رطوبت خاک</option>
+                            <option value="temperature">🌡️ دمای محیط</option>
+                            <option value="humidity">💧 رطوبت هوا</option>
+                            <option value="tank_percent">🗄️ سطح آب تانک</option>
+                            <option value="time_schedule">⏰ زمان مشخص (ساعت)</option>
+                        </select>
+                    </div>
+
+                    <div id="sensorConditionDiv">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">عملگر</label>
+                            <select class="form-select" id="ruleOperator">
+                                <option value="&lt;">کمتر از (&lt;)</option>
+                                <option value="&gt;">بیشتر از (&gt;)</option>
+                                <option value="&lt;=">کمتر یا مساوی (&le;)</option>
+                                <option value="&gt;=">بیشتر یا مساوی (&ge;)</option>
+                                <option value="==">مساوی (=)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" id="valueLabel">مقدار</label>
+                            <input type="number" step="any" class="form-control" id="ruleValue" placeholder="مثال: 30">
+                            <small class="form-text text-muted" id="valueUnit">درصد</small>
+                        </div>
+                    </div>
+
+                    <div id="timeConditionDiv" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ساعت (فرمت 24)</label>
+                            <input type="time" class="form-control" id="ruleTimeValue" placeholder="20:00">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">عملی که انجام شود <span class="text-danger">*</span></label>
+                        <select class="form-select" id="ruleAction">
+                            <option value="ON">روشن کردن 🔛</option>
+                            <option value="OFF">خاموش کردن 🔴</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                <button type="button" class="btn btn-success" id="saveRuleBtn">ذخیره قانون</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // آیکون و واحد هر شرط
+    const conditionInfo = {
+        soil_moisture: { icon: '🌱', unit: 'درصد', label: 'مقدار رطوبت خاک' },
+        temperature: { icon: '🌡️', unit: 'درجه سانتی‌گراد', label: 'مقدار دما' },
+        humidity: { icon: '💧', unit: 'درصد', label: 'مقدار رطوبت هوا' },
+        tank_percent: { icon: '🗄️', unit: 'درصد', label: 'مقدار سطح تانک' }
+    };
+
+    const conditionType = document.getElementById('ruleConditionType');
+    const sensorDiv = document.getElementById('sensorConditionDiv');
+    const timeDiv = document.getElementById('timeConditionDiv');
+    const valueLabel = document.getElementById('valueLabel');
+    const valueUnit = document.getElementById('valueUnit');
+
+    conditionType.addEventListener('change', function() {
+        if (this.value === 'time_schedule') {
+            sensorDiv.style.display = 'none';
+            timeDiv.style.display = 'block';
+        } else {
+            sensorDiv.style.display = 'block';
+            timeDiv.style.display = 'none';
+            const info = conditionInfo[this.value];
+            if (info) {
+                valueLabel.innerHTML = info.label;
+                valueUnit.innerHTML = info.unit;
+            }
+        }
+    });
+
+    async function apiRequest(url, method, data = null) {
+        const options = {
+            method: method,
+            headers: { 'Content-Type': 'application/json' }
+        };
+        if (data) options.body = JSON.stringify(data);
+        const response = await fetch(url, options);
+        return response.json();
+    }
+
+    // فعال/غیرفعال کردن قانون
+    document.querySelectorAll('.rule-toggle').forEach(toggle => {
+        toggle.addEventListener('change', async function() {
+            const ruleId = this.dataset.id;
+            try {
+                const result = await apiRequest(`/api/rules/${ruleId}/toggle`, 'POST');
+                if (result.status === 'ok') {
+                    const card = this.closest('.card-custom');
+                    const badge = card.querySelector('.badge-active, .badge-inactive');
+                    if (result.is_active) {
+                        card.classList.remove('rule-card-inactive');
+                        badge.className = 'badge badge-active';
+                        badge.innerHTML = 'فعال ✅';
+                    } else {
+                        card.classList.add('rule-card-inactive');
+                        badge.className = 'badge badge-inactive';
+                        badge.innerHTML = 'غیرفعال ❌';
+                    }
+                } else {
+                    this.checked = !this.checked;
+                    alert('خطا در تغییر وضعیت قانون');
+                }
+            } catch (err) {
+                this.checked = !this.checked;
+                alert('خطا در ارتباط با سرور');
+            }
+        });
+    });
+
+    // حذف قانون
+    document.querySelectorAll('.delete-rule').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const ruleId = this.dataset.id;
+            const relayName = this.dataset.name;
+            if (confirm(`آیا قانون مربوط به "${relayName}" حذف شود؟`)) {
+                try {
+                    const result = await apiRequest(`/api/rules/${ruleId}`, 'DELETE');
+                    if (result.status === 'ok') {
+                        this.closest('.card-custom').remove();
+                    } else {
+                        alert('خطا در حذف قانون');
+                    }
+                } catch (err) {
+                    alert('خطا در ارتباط با سرور');
+                }
+            }
+        });
+    });
+
+    // ذخیره قانون جدید
+    document.getElementById('saveRuleBtn').addEventListener('click', async function() {
+        const relayId = document.getElementById('ruleRelay').value;
+        const conditionTypeVal = document.getElementById('ruleConditionType').value;
+        const action = document.getElementById('ruleAction').value;
+
+        let operator = null;
+        let value = null;
+
+        if (!relayId) {
+            alert('لطفاً یک رله انتخاب کنید');
+            return;
+        }
+
+        if (conditionTypeVal === 'time_schedule') {
+            operator = 'time';
+            value = document.getElementById('ruleTimeValue').value;
+            if (!value) {
+                alert('لطفاً ساعت را وارد کنید');
+                return;
+            }
+        } else {
+            operator = document.getElementById('ruleOperator').value;
+            value = document.getElementById('ruleValue').value;
+            if (!value && value !== 0) {
+                alert('لطفاً مقدار شرط را وارد کنید');
+                return;
+            }
+        }
+
+        try {
+            const result = await apiRequest('/api/rules', 'POST', {
+                relay_id: parseInt(relayId),
+                condition_type: conditionTypeVal,
+                operator: operator,
+                value: value.toString(),
+                action: action
+            });
+
+            if (result.status === 'ok') {
+                window.location.reload();
+            } else {
+                alert('خطا در ایجاد قانون');
+            }
+        } catch (err) {
+            alert('خطا در ارتباط با سرور');
+        }
+    });
+</script>
+</body>
+</html>

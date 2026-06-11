@@ -1,0 +1,82 @@
+<!-- templates/login.html -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود | دستیار هوشمند کشاورزی</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        * { font-family: 'Vazirmatn', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #1a5f3a 0%, #2d8c4a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: rgba(255,255,255,0.98);
+            border-radius: 32px;
+            padding: 40px 32px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .logo-icon {
+            font-size: 64px;
+            background: linear-gradient(135deg, #1a5f3a, #2d8c4a);
+            width: 80px;
+            height: 80px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        h2 { color: #1a5f3a; font-weight: 700; }
+        .form-label { font-weight: 700; }
+        .form-control { border-radius: 16px; padding: 14px 18px; border: 1.5px solid #e0e0e0; }
+        .btn-login {
+            background: linear-gradient(135deg, #1a5f3a, #2d8c4a);
+            border: none;
+            border-radius: 16px;
+            padding: 14px;
+            font-weight: 700;
+            width: 100%;
+            color: white;
+        }
+        .signup-link { text-align: center; margin-top: 24px; }
+        .signup-link a { color: #2d8c4a; font-weight: 700; text-decoration: none; }
+        .alert-custom { border-radius: 16px; background: #fee2e2; color: #c62828; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <div class="text-center">
+        <div class="logo-icon mx-auto">🌾</div>
+        <h2>دستیار هوشمند کشاورزی</h2>
+        <div class="subtitle text-muted mb-4">ورود با کد دستگاه</div>
+    </div>
+    {% if error %}
+    <div class="alert alert-custom mb-3">{{ error }}</div>
+    {% endif %}
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">کد دستگاه (Device ID)</label>
+            <input type="text" name="device_id" class="form-control" placeholder="مثال: ESP32_A1B2C3" required autofocus>
+        </div>
+        <div class="mb-4">
+            <label class="form-label">رمز عبور</label>
+            <input type="password" name="password" class="form-control" placeholder="رمز عبور خود را وارد کنید" required>
+        </div>
+        <button type="submit" class="btn-login">ورود به داشبورد</button>
+    </form>
+    <div class="signup-link">
+        🌱 کد دستگاه دارید اما ثبت‌نام نکرده‌اید؟ <a href="/signup">ثبت‌نام کنید</a>
+    </div>
+</div>
+</body>
+</html>

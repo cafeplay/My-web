@@ -1,0 +1,296 @@
+<!-- templates/history.html -->
+<!-- تاریخچه داده‌ها و نمودارهای تحلیلی دما، رطوبت، رطوبت خاک و سطح تانک -->
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تاریخچه و نمودارها | دستیار هوشمند کشاورزی</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: #f0f4f8;
+            padding-bottom: 80px;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a5f3a 0%, #2d8c4a 100%);
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; color: white !important; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; border-radius: 12px; }
+        .nav-link:hover { background: rgba(255,255,255,0.15); }
+        .nav-link.active { background: rgba(255,255,255,0.25); }
+        .card-chart {
+            background: white;
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .card-header-custom {
+            background: transparent;
+            padding: 20px 24px 0 24px;
+            border-bottom: none;
+            font-weight: 600;
+            color: #1a5f3a;
+        }
+        .btn-period {
+            border-radius: 40px;
+            padding: 6px 20px;
+            margin: 0 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            border: 1.5px solid #e0e0e0;
+            background: white;
+        }
+        .btn-period.active {
+            background: #2d8c4a;
+            border-color: #2d8c4a;
+            color: white;
+        }
+        .btn-period:hover:not(.active) {
+            border-color: #2d8c4a;
+            background: #e8f5e9;
+        }
+        .canvas-container {
+            padding: 20px;
+            position: relative;
+            height: 300px;
+        }
+        .stat-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .stat-item {
+            text-align: center;
+            border-left: 1px solid #dee2e6;
+        }
+        .stat-item:last-child {
+            border-left: none;
+        }
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a5f3a;
+        }
+        @media (max-width: 768px) {
+            .canvas-container { height: 250px; }
+            .stat-number { font-size: 1.2rem; }
+            .btn-period { padding: 4px 12px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">🌾 دستیار هوشمند کشاورزی</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="/dashboard">🏠 داشبورد</a></li>
+                <li class="nav-item"><a class="nav-link" href="/relays">🔌 رله‌ها</a></li>
+                <li class="nav-item"><a class="nav-link" href="/rules">⚙️ قوانین</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/history">📊 تاریخچه</a></li>
+                <li class="nav-item"><a class="nav-link" href="/profile">👤 پروفایل</a></li>
+            </ul>
+            <a href="/logout" class="btn btn-sm btn-outline-light">خروج</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-3 mt-md-4">
+    <h5 class="mb-3">📊 تحلیل و تاریخچه داده‌ها</h5>
+
+    <!-- انتخاب بازه زمانی -->
+    <div class="card-chart">
+        <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="bi bi-calendar3"></i> بازه زمانی</span>
+            <div>
+                <button class="btn-period" data-days="1">۲۴ ساعت</button>
+                <button class="btn-period" data-days="7">۷ روز</button>
+                <button class="btn-period active" data-days="30">۳۰ روز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نمودار دما -->
+    <div class="card-chart">
+        <div class="card-header-custom">
+            🌡️ دمای محیط
+        </div>
+        <div class="canvas-container">
+            <canvas id="tempChart"></canvas>
+        </div>
+    </div>
+
+    <!-- نمودار رطوبت هوا -->
+    <div class="card-chart">
+        <div class="card-header-custom">
+            💧 رطوبت هوا
+        </div>
+        <div class="canvas-container">
+            <canvas id="humidityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- نمودار رطوبت خاک -->
+    <div class="card-chart">
+        <div class="card-header-custom">
+            🌱 رطوبت خاک
+        </div>
+        <div class="canvas-container">
+            <canvas id="soilChart"></canvas>
+        </div>
+    </div>
+
+    <!-- نمودار سطح تانک -->
+    <div class="card-chart">
+        <div class="card-header-custom">
+            🗄️ سطح آب تانک
+        </div>
+        <div class="canvas-container">
+            <canvas id="tankChart"></canvas>
+        </div>
+    </div>
+
+    <!-- آمار خلاصه -->
+    <div class="stat-summary">
+        <div class="row text-center">
+            <div class="col-6 col-md-3 stat-item">
+                <div class="stat-number" id="avgTemp">--</div>
+                <small class="text-muted">میانگین دما</small>
+            </div>
+            <div class="col-6 col-md-3 stat-item">
+                <div class="stat-number" id="avgHumidity">--</div>
+                <small class="text-muted">میانگین رطوبت هوا</small>
+            </div>
+            <div class="col-6 col-md-3 stat-item mt-3 mt-md-0">
+                <div class="stat-number" id="avgSoil">--</div>
+                <small class="text-muted">میانگین رطوبت خاک</small>
+            </div>
+            <div class="col-6 col-md-3 stat-item mt-3 mt-md-0">
+                <div class="stat-number" id="minTank">--</div>
+                <small class="text-muted">کمترین سطح تانک</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // نمودارها
+    let tempChart, humidityChart, soilChart, tankChart;
+    let currentDays = 30;
+
+    // مقداردهی اولیه نمودارها
+    function initCharts() {
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { rtl: true, mode: 'index', intersect: false }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#e0e0e0' } },
+                x: { ticks: { maxRotation: 45, minRotation: 45, autoSkip: true, maxTicksLimit: 10 } }
+            }
+        };
+
+        tempChart = new Chart(document.getElementById('tempChart'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'دما (°C)', data: [], borderColor: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.05)', tension: 0.3, fill: true, pointRadius: 2 }] },
+            options: commonOptions
+        });
+
+        humidityChart = new Chart(document.getElementById('humidityChart'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'رطوبت هوا (%)', data: [], borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.05)', tension: 0.3, fill: true, pointRadius: 2 }] },
+            options: commonOptions
+        });
+
+        soilChart = new Chart(document.getElementById('soilChart'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'رطوبت خاک (%)', data: [], borderColor: '#8B5A2B', backgroundColor: 'rgba(139,90,43,0.05)', tension: 0.3, fill: true, pointRadius: 2 }] },
+            options: commonOptions
+        });
+
+        tankChart = new Chart(document.getElementById('tankChart'), {
+            type: 'line',
+            data: { labels: [], datasets: [{ label: 'سطح تانک (%)', data: [], borderColor: '#2ecc71', backgroundColor: 'rgba(46,204,113,0.05)', tension: 0.3, fill: true, pointRadius: 2 }] },
+            options: commonOptions
+        });
+    }
+
+    // بارگذاری داده از سرور
+    async function loadHistory(days) {
+        try {
+            const response = await fetch(`/api/history?days=${days}`);
+            const data = await response.json();
+
+            // به‌روزرسانی نمودارها
+            tempChart.data.labels = data.labels;
+            tempChart.data.datasets[0].data = data.temperature;
+            tempChart.update();
+
+            humidityChart.data.labels = data.labels;
+            humidityChart.data.datasets[0].data = data.humidity;
+            humidityChart.update();
+
+            soilChart.data.labels = data.labels;
+            soilChart.data.datasets[0].data = data.soil_moisture;
+            soilChart.update();
+
+            tankChart.data.labels = data.labels;
+            tankChart.data.datasets[0].data = data.tank_percent;
+            tankChart.update();
+
+            // محاسبه آمار
+            const validTemp = data.temperature.filter(v => v !== null && v !== undefined);
+            const validHumidity = data.humidity.filter(v => v !== null && v !== undefined);
+            const validSoil = data.soil_moisture.filter(v => v !== null && v !== undefined);
+            const validTank = data.tank_percent.filter(v => v !== null && v !== undefined);
+
+            const avgTemp = validTemp.length ? (validTemp.reduce((a,b) => a+b, 0) / validTemp.length).toFixed(1) : '--';
+            const avgHumidity = validHumidity.length ? (validHumidity.reduce((a,b) => a+b, 0) / validHumidity.length).toFixed(0) : '--';
+            const avgSoil = validSoil.length ? (validSoil.reduce((a,b) => a+b, 0) / validSoil.length).toFixed(0) : '--';
+            const minTank = validTank.length ? Math.min(...validTank).toFixed(0) : '--';
+
+            document.getElementById('avgTemp').innerHTML = avgTemp + (avgTemp !== '--' ? '°C' : '');
+            document.getElementById('avgHumidity').innerHTML = avgHumidity + (avgHumidity !== '--' ? '%' : '');
+            document.getElementById('avgSoil').innerHTML = avgSoil + (avgSoil !== '--' ? '%' : '');
+            document.getElementById('minTank').innerHTML = minTank + (minTank !== '--' ? '%' : '');
+
+        } catch (err) {
+            console.error('Error loading history:', err);
+        }
+    }
+
+    // دکمه‌های بازه زمانی
+    document.querySelectorAll('.btn-period').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-period').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentDays = parseInt(this.dataset.days);
+            loadHistory(currentDays);
+        });
+    });
+
+    // راه‌اندازی اولیه
+    initCharts();
+    loadHistory(30);
+</script>
+</body>
+</html>

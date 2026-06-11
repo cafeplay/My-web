@@ -1,0 +1,372 @@
+/* static/style.css */
+/* استایل‌های سفارشی برای دستیار هوشمند کشاورزی */
+
+/* ==================== تنظیمات پایه ==================== */
+:root {
+    --primary: #1a5f3a;
+    --primary-dark: #0e3d24;
+    --primary-light: #2d8c4a;
+    --secondary: #f39c12;
+    --danger: #e74c3c;
+    --info: #3498db;
+    --warning: #f1c40f;
+    --success: #27ae60;
+    --gray-bg: #f0f4f8;
+    --card-radius: 24px;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+    background: var(--gray-bg);
+    direction: rtl;
+}
+
+/* ==================== انیمیشن‌ها ==================== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+}
+
+.fade-in {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+/* ==================== کارت‌ها و کانتینرها ==================== */
+.card-hover {
+    transition: var(--transition);
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* ==================== وضعیت‌ها ==================== */
+.status-Excellent {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    border: none;
+}
+
+.status-Good {
+    background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+    color: #0c5460;
+}
+
+.status-Warning {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    color: #856404;
+}
+
+.status-Critical {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+}
+
+/* ==================== پیشرفت‌بار (Progress Bar) ==================== */
+.progress-custom {
+    height: 12px;
+    border-radius: 20px;
+    background: #e0e0e0;
+    overflow: hidden;
+}
+
+.progress-custom .progress-bar {
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+.progress-bar-soil {
+    background: linear-gradient(90deg, #8B5A2B, #A0522D);
+}
+
+.progress-bar-tank {
+    background: linear-gradient(90deg, #2d8c4a, #27ae60);
+}
+
+/* ==================== دکمه‌ها ==================== */
+.btn-gradient {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border: none;
+    border-radius: 40px;
+    padding: 10px 24px;
+    color: white;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(26, 95, 58, 0.3);
+    color: white;
+}
+
+.btn-outline-custom {
+    border: 2px solid var(--primary-light);
+    background: transparent;
+    border-radius: 40px;
+    padding: 8px 20px;
+    color: var(--primary);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.btn-outline-custom:hover {
+    background: var(--primary-light);
+    color: white;
+}
+
+/* ==================== نمودارها ==================== */
+.chart-container {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
+}
+
+@media (max-width: 768px) {
+    .chart-container {
+        min-height: 250px;
+    }
+}
+
+/* ==================== هشدارها و نوتیفیکیشن ==================== */
+.alert-custom {
+    border-radius: 20px;
+    border: none;
+    padding: 16px 20px;
+    font-size: 0.9rem;
+}
+
+.alert-success-custom {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+}
+
+.alert-warning-custom {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    color: #856404;
+}
+
+.alert-danger-custom {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+}
+
+/* ==================== رله‌ها و سوئیچ‌ها ==================== */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider-round {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+.slider-round:before {
+    position: absolute;
+    content: "";
+    height: 24px;
+    width: 24px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+input:checked + .slider-round {
+    background-color: var(--primary-light);
+}
+
+input:checked + .slider-round:before {
+    transform: translateX(30px);
+}
+
+/* ==================== لودینگ و اسکلتون ==================== */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 1000px 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 12px;
+}
+
+.skeleton-text {
+    height: 16px;
+    margin: 8px 0;
+}
+
+.skeleton-card {
+    height: 120px;
+    border-radius: var(--card-radius);
+}
+
+/* ==================== فرم‌ها ==================== */
+.form-floating-custom {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.form-floating-custom input,
+.form-floating-custom select {
+    width: 100%;
+    padding: 16px 12px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 16px;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.form-floating-custom label {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    padding: 0 8px;
+    color: #6c757d;
+    transition: 0.2s;
+    pointer-events: none;
+}
+
+.form-floating-custom input:focus ~ label,
+.form-floating-custom input:not(:placeholder-shown) ~ label {
+    top: 0;
+    font-size: 0.75rem;
+    color: var(--primary);
+}
+
+/* ==================== ریسپانسیو ==================== */
+@media (max-width: 576px) {
+    .card-custom {
+        border-radius: 20px;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .prediction-number {
+        font-size: 1.8rem;
+    }
+
+    .btn-gradient {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 992px) {
+    .stat-value {
+        font-size: 1.8rem;
+    }
+}
+
+/* ==================== دارک مود (اختیاری) ==================== */
+@media (prefers-color-scheme: dark) {
+    body.dark-mode {
+        --gray-bg: #1a1a2e;
+        background: var(--gray-bg);
+        color: #eee;
+    }
+
+    body.dark-mode .card-custom,
+    body.dark-mode .stat-card,
+    body.dark-mode .card-chart {
+        background: #16213e;
+        color: #eee;
+    }
+
+    body.dark-mode .form-control,
+    body.dark-mode .form-select {
+        background: #0f3460;
+        border-color: #1a1a2e;
+        color: #eee;
+    }
+
+    body.dark-mode .text-muted {
+        color: #aaa !important;
+    }
+}
+
+/* ==================== اسکرول سفارشی ==================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e0e0e0;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* ==================== چاپ ==================== */
+@media print {
+    .navbar,
+    .btn,
+    .no-print {
+        display: none;
+    }
+
+    body {
+        background: white;
+        padding: 20px;
+    }
+
+    .card-custom {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
